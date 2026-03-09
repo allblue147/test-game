@@ -1,0 +1,1327 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>酒桌随机挑战 - 聚会不冷场</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --wine-red: #8B0000;
+            --gold: #FFD700;
+            --dark-brown: #3C2A21;
+            --neon-pink: #FF2D95;
+            --neon-blue: #00D4FF;
+            --bg-dark: #1a0f0a;
+        }
+
+        body {
+            font-family: 'Noto Sans SC', sans-serif;
+            background: var(--bg-dark);
+            min-height: 100vh;
+            overflow-x: hidden;
+            color: #fff;
+        }
+
+        /* 背景纹理 */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(ellipse at 20% 80%, rgba(139, 0, 0, 0.15) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 20%, rgba(255, 215, 0, 0.08) 0%, transparent 50%),
+                radial-gradient(ellipse at 50% 50%, rgba(60, 42, 33, 0.3) 0%, transparent 70%);
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        /* 酒液波纹背景 */
+        .ripple-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+            opacity: 0.1;
+            background-image: 
+                repeating-linear-gradient(
+                    0deg,
+                    transparent,
+                    transparent 50px,
+                    rgba(139, 0, 0, 0.1) 50px,
+                    rgba(139, 0, 0, 0.1) 51px
+                );
+            animation: ripple 8s linear infinite;
+        }
+
+        @keyframes ripple {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(50px); }
+        }
+
+        /* 主容器 */
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* 顶部标题区 */
+        header {
+            text-align: center;
+            padding: 20px 0;
+            position: relative;
+        }
+
+        .main-title {
+            font-size: 2.5rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, var(--gold) 0%, #FFA500 50%, var(--gold) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: 0 0 30px rgba(255, 215, 0, 0.5);
+            letter-spacing: 4px;
+            position: relative;
+            display: inline-block;
+        }
+
+        .main-title::after {
+            content: '酒桌随机挑战';
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, var(--gold) 0%, #FFA500 50%, var(--gold) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            filter: blur(8px);
+            opacity: 0.6;
+            z-index: -1;
+        }
+
+        .slogan {
+            font-size: 0.95rem;
+            color: rgba(255, 255, 255, 0.7);
+            margin-top: 8px;
+            letter-spacing: 2px;
+        }
+
+        /* 规则按钮 */
+        .rules-btn {
+            position: absolute;
+            right: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--wine-red), #5a0000);
+            border: 2px solid var(--gold);
+            color: var(--gold);
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 20px rgba(139, 0, 0, 0.5);
+        }
+
+        .rules-btn:hover {
+            transform: translateY(-50%) scale(1.1);
+            box-shadow: 0 0 30px rgba(255, 215, 0, 0.4);
+        }
+
+        /* 难度选择 */
+        .difficulty-selector {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+
+        .difficulty-btn {
+            padding: 10px 24px;
+            border: 2px solid;
+            border-radius: 25px;
+            background: transparent;
+            font-size: 0.9rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .difficulty-btn.light {
+            border-color: #4ADE80;
+            color: #4ADE80;
+        }
+
+        .difficulty-btn.medium {
+            border-color: var(--gold);
+            color: var(--gold);
+        }
+
+        .difficulty-btn.heavy {
+            border-color: #FF4444;
+            color: #FF4444;
+        }
+
+        .difficulty-btn.active {
+            transform: scale(1.05);
+        }
+
+        .difficulty-btn.light.active {
+            background: rgba(74, 222, 128, 0.2);
+            box-shadow: 0 0 20px rgba(74, 222, 128, 0.4);
+        }
+
+        .difficulty-btn.medium.active {
+            background: rgba(255, 215, 0, 0.2);
+            box-shadow: 0 0 20px rgba(255, 215, 0, 0.4);
+        }
+
+        .difficulty-btn.heavy.active {
+            background: rgba(255, 68, 68, 0.2);
+            box-shadow: 0 0 20px rgba(255, 68, 68, 0.4);
+        }
+
+        /* 核心抽奖区 */
+        .game-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px 0;
+        }
+
+        /* 霓虹灯牌效果 */
+        .neon-frame {
+            position: relative;
+            padding: 20px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, rgba(139, 0, 0, 0.3), rgba(60, 42, 33, 0.5));
+            box-shadow: 
+                0 0 60px rgba(139, 0, 0, 0.4),
+                inset 0 0 60px rgba(0, 0, 0, 0.3);
+        }
+
+        .neon-frame::before {
+            content: '';
+            position: absolute;
+            inset: -3px;
+            border-radius: 50%;
+            background: linear-gradient(45deg, var(--neon-pink), var(--gold), var(--neon-blue), var(--neon-pink));
+            z-index: -1;
+            animation: neon-rotate 3s linear infinite;
+            background-size: 400% 400%;
+        }
+
+        @keyframes neon-rotate {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+
+        /* 抽奖按钮 */
+        .spin-btn {
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            border: none;
+            background: linear-gradient(135deg, var(--wine-red) 0%, #5a0000 100%);
+            color: var(--gold);
+            font-size: 1.5rem;
+            font-weight: 900;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            box-shadow: 
+                0 10px 40px rgba(0, 0, 0, 0.5),
+                inset 0 -5px 20px rgba(0, 0, 0, 0.3),
+                inset 0 5px 20px rgba(255, 255, 255, 0.1);
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+        }
+
+        .spin-btn::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(
+                45deg,
+                transparent 30%,
+                rgba(255, 215, 0, 0.3) 50%,
+                transparent 70%
+            );
+            animation: liquid-shine 3s ease-in-out infinite;
+        }
+
+        @keyframes liquid-shine {
+            0% { transform: translateX(-100%) rotate(45deg); }
+            100% { transform: translateX(100%) rotate(45deg); }
+        }
+
+        .spin-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 
+                0 15px 50px rgba(139, 0, 0, 0.6),
+                inset 0 -5px 20px rgba(0, 0, 0, 0.3),
+                inset 0 5px 20px rgba(255, 255, 255, 0.15);
+        }
+
+        .spin-btn:active {
+            transform: scale(0.98);
+        }
+
+        .spin-btn.spinning {
+            animation: spin-pulse 0.5s ease-in-out infinite;
+            pointer-events: none;
+        }
+
+        @keyframes spin-pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+        }
+
+        .btn-text {
+            position: relative;
+            z-index: 1;
+        }
+
+        .btn-icon {
+            font-size: 2rem;
+            display: block;
+            margin-bottom: 8px;
+        }
+
+        /* 结果展示框 */
+        .result-container {
+            margin-top: 30px;
+            width: 100%;
+            max-width: 500px;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.5s ease;
+        }
+
+        .result-container.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .result-box {
+            background: linear-gradient(135deg, rgba(60, 42, 33, 0.9), rgba(40, 28, 22, 0.95));
+            border: 2px solid var(--gold);
+            border-radius: 20px;
+            padding: 30px;
+            text-align: center;
+            position: relative;
+            box-shadow: 
+                0 10px 40px rgba(0, 0, 0, 0.5),
+                0 0 30px rgba(255, 215, 0, 0.2);
+        }
+
+        .result-box::before {
+            content: '🍺';
+            position: absolute;
+            top: -20px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 2.5rem;
+            background: var(--bg-dark);
+            padding: 0 15px;
+        }
+
+        .result-label {
+            font-size: 0.85rem;
+            color: rgba(255, 255, 255, 0.6);
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            margin-bottom: 10px;
+        }
+
+        .result-text {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--gold);
+            line-height: 1.6;
+            text-shadow: 0 0 20px rgba(255, 215, 0, 0.3);
+        }
+
+        .result-category {
+            display: inline-block;
+            margin-top: 15px;
+            padding: 6px 16px;
+            border-radius: 15px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .result-category.light { background: rgba(74, 222, 128, 0.2); color: #4ADE80; }
+        .result-category.medium { background: rgba(255, 215, 0, 0.2); color: var(--gold); }
+        .result-category.heavy { background: rgba(255, 68, 68, 0.2); color: #FF4444; }
+
+        /* 底部功能区 */
+        .bottom-area {
+            padding: 20px 0;
+        }
+
+        .action-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .action-btn {
+            padding: 12px 24px;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            border-radius: 25px;
+            background: rgba(255, 255, 255, 0.05);
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .action-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: var(--gold);
+            color: var(--gold);
+            transform: translateY(-2px);
+        }
+
+        /* 自定义指令区域 */
+        .custom-section {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 15px;
+            padding: 20px;
+            margin-top: 15px;
+        }
+
+        .custom-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .custom-title {
+            font-size: 1rem;
+            color: var(--gold);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .toggle-custom {
+            background: none;
+            border: none;
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+        }
+
+        .toggle-custom.expanded {
+            transform: rotate(180deg);
+        }
+
+        .custom-content {
+            display: none;
+        }
+
+        .custom-content.show {
+            display: block;
+        }
+
+        .custom-input-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .custom-input {
+            flex: 1;
+            padding: 12px 16px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            background: rgba(0, 0, 0, 0.3);
+            color: #fff;
+            font-size: 0.95rem;
+            outline: none;
+            transition: border-color 0.3s ease;
+        }
+
+        .custom-input:focus {
+            border-color: var(--gold);
+        }
+
+        .custom-input::placeholder {
+            color: rgba(255, 255, 255, 0.4);
+        }
+
+        .add-btn {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 10px;
+            background: linear-gradient(135deg, var(--wine-red), #5a0000);
+            color: var(--gold);
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .add-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 20px rgba(139, 0, 0, 0.4);
+        }
+
+        .custom-list {
+            max-height: 150px;
+            overflow-y: auto;
+        }
+
+        .custom-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 12px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            margin-bottom: 8px;
+            font-size: 0.9rem;
+        }
+
+        .custom-item-text {
+            flex: 1;
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        .delete-btn {
+            background: none;
+            border: none;
+            color: #FF4444;
+            font-size: 1.2rem;
+            cursor: pointer;
+            opacity: 0.7;
+            transition: opacity 0.3s ease;
+        }
+
+        .delete-btn:hover {
+            opacity: 1;
+        }
+
+        .empty-tip {
+            text-align: center;
+            color: rgba(255, 255, 255, 0.4);
+            font-size: 0.85rem;
+            padding: 20px;
+        }
+
+        /* 规则弹窗 */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .modal-overlay.show {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal-content {
+            background: linear-gradient(135deg, #2a1a15, #1a0f0a);
+            border: 2px solid var(--gold);
+            border-radius: 20px;
+            padding: 30px;
+            max-width: 90%;
+            width: 400px;
+            max-height: 80vh;
+            overflow-y: auto;
+            transform: scale(0.9);
+            transition: transform 0.3s ease;
+            position: relative;
+        }
+
+        .modal-overlay.show .modal-content {
+            transform: scale(1);
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: none;
+            border: none;
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: color 0.3s ease;
+        }
+
+        .modal-close:hover {
+            color: var(--gold);
+        }
+
+        .modal-title {
+            font-size: 1.5rem;
+            color: var(--gold);
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .rule-section {
+            margin-bottom: 20px;
+        }
+
+        .rule-section h3 {
+            font-size: 1rem;
+            color: var(--neon-pink);
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .rule-section p, .rule-section li {
+            font-size: 0.9rem;
+            color: rgba(255, 255, 255, 0.8);
+            line-height: 1.8;
+        }
+
+        .rule-section ul {
+            padding-left: 20px;
+        }
+
+        .rule-section li {
+            margin-bottom: 5px;
+        }
+
+        /* 震动效果 */
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+            20%, 40%, 60%, 80% { transform: translateX(5px); }
+        }
+
+        .shake {
+            animation: shake 0.5s ease-in-out;
+        }
+
+        /* 闪光效果 */
+        @keyframes flash {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+
+        .flash {
+            animation: flash 0.3s ease-in-out 3;
+        }
+
+        /* 加载动画 */
+        .loader {
+            position: fixed;
+            inset: 0;
+            background: var(--bg-dark);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            transition: opacity 0.5s ease, visibility 0.5s ease;
+        }
+
+        .loader.hidden {
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        .loader-bottle {
+            font-size: 4rem;
+            animation: bottle-spin 1.5s ease-in-out infinite;
+        }
+
+        @keyframes bottle-spin {
+            0% { transform: rotate(0deg); }
+            25% { transform: rotate(-20deg); }
+            75% { transform: rotate(20deg); }
+            100% { transform: rotate(0deg); }
+        }
+
+        .loader-text {
+            position: absolute;
+            bottom: 40%;
+            font-size: 0.9rem;
+            color: rgba(255, 255, 255, 0.6);
+            letter-spacing: 2px;
+        }
+
+        /* 音效开关 */
+        .sound-toggle {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: rgba(0, 0, 0, 0.5);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 1.3rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            z-index: 100;
+        }
+
+        .sound-toggle:hover {
+            border-color: var(--gold);
+            color: var(--gold);
+        }
+
+        .sound-toggle.muted {
+            opacity: 0.5;
+        }
+
+        /* 响应式适配 */
+        @media (max-width: 600px) {
+            .main-title {
+                font-size: 1.8rem;
+                letter-spacing: 2px;
+            }
+
+            .slogan {
+                font-size: 0.8rem;
+            }
+
+            .rules-btn {
+                width: 36px;
+                height: 36px;
+                font-size: 1rem;
+            }
+
+            .spin-btn {
+                width: 160px;
+                height: 160px;
+                font-size: 1.2rem;
+            }
+
+            .btn-icon {
+                font-size: 1.6rem;
+            }
+
+            .result-text {
+                font-size: 1.2rem;
+            }
+
+            .difficulty-btn {
+                padding: 8px 18px;
+                font-size: 0.8rem;
+            }
+
+            .action-btn {
+                padding: 10px 18px;
+                font-size: 0.85rem;
+            }
+        }
+
+        /* 滚动条样式 */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 3px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255, 215, 0, 0.3);
+            border-radius: 3px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 215, 0, 0.5);
+        }
+
+        /* 烟花特效 */
+        .firework {
+            position: fixed;
+            pointer-events: none;
+            z-index: 999;
+        }
+
+        .firework-particle {
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            animation: firework-explode 1s ease-out forwards;
+        }
+
+        @keyframes firework-explode {
+            0% {
+                transform: translate(0, 0) scale(1);
+                opacity: 1;
+            }
+            100% {
+                transform: translate(var(--tx), var(--ty)) scale(0);
+                opacity: 0;
+            }
+        }
+
+        .firework-center {
+            position: absolute;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            animation: firework-center 0.5s ease-out forwards;
+        }
+
+        @keyframes firework-center {
+            0% {
+                transform: scale(0);
+                opacity: 1;
+            }
+            50% {
+                transform: scale(2);
+                opacity: 0.8;
+            }
+            100% {
+                transform: scale(3);
+                opacity: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 加载动画 -->
+    <div class="loader" id="loader">
+        <div class="loader-bottle">🍾</div>
+        <div class="loader-text">正在开启酒局...</div>
+    </div>
+
+    <!-- 背景波纹 -->
+    <div class="ripple-bg"></div>
+
+    <!-- 主容器 -->
+    <div class="container">
+        <!-- 顶部标题 -->
+        <header>
+            <h1 class="main-title">酒桌随机挑战</h1>
+            <p class="slogan">聚会不冷场，喝酒不重样</p>
+            <button class="rules-btn" onclick="showRules()" title="规则说明">?</button>
+        </header>
+
+        <!-- 难度选择 -->
+        <div class="difficulty-selector">
+            <button class="difficulty-btn light active" data-level="light" onclick="setDifficulty('light')">
+                🌱 轻度
+            </button>
+            <button class="difficulty-btn medium" data-level="medium" onclick="setDifficulty('medium')">
+                🔥 中度
+            </button>
+            <button class="difficulty-btn heavy" data-level="heavy" onclick="setDifficulty('heavy')">
+                💀 重度
+            </button>
+        </div>
+
+        <!-- 游戏区域 -->
+        <div class="game-area">
+            <div class="neon-frame">
+                <button class="spin-btn" id="spinBtn" onclick="spin()">
+                    <span class="btn-icon">🎲</span>
+                    <span class="btn-text">点击开抽</span>
+                </button>
+            </div>
+
+            <!-- 结果展示 -->
+            <div class="result-container" id="resultContainer">
+                <div class="result-box">
+                    <div class="result-label">挑战指令</div>
+                    <div class="result-text" id="resultText">点击按钮开始游戏</div>
+                    <span class="result-category" id="resultCategory">准备开始</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 底部功能区 -->
+        <div class="bottom-area">
+            <div class="action-buttons">
+                <button class="action-btn" onclick="spin()">
+                    <span>🔄</span> 换一批
+                </button>
+                <button class="action-btn" onclick="shareGame()">
+                    <span>📤</span> 分享
+                </button>
+            </div>
+
+            <!-- 自定义指令 -->
+            <div class="custom-section">
+                <div class="custom-header">
+                    <span class="custom-title">
+                        <span>📝</span> 自定义指令
+                    </span>
+                    <button class="toggle-custom" id="toggleCustom" onclick="toggleCustom()">▼</button>
+                </div>
+                <div class="custom-content" id="customContent">
+                    <div class="custom-input-group">
+                        <input type="text" class="custom-input" id="customInput" placeholder="输入自定义惩罚或挑战..." maxlength="50">
+                        <button class="add-btn" onclick="addCustom()">添加</button>
+                    </div>
+                    <div class="custom-list" id="customList">
+                        <div class="empty-tip">暂无自定义指令，添加一些有趣的挑战吧！</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 规则弹窗 -->
+    <div class="modal-overlay" id="rulesModal" onclick="closeRules(event)">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <button class="modal-close" onclick="closeRules()">×</button>
+            <h2 class="modal-title">🍻 游戏规则</h2>
+            
+            <div class="rule-section">
+                <h3>📋 基本玩法</h3>
+                <ul>
+                    <li>点击「点击开抽」按钮随机抽取挑战</li>
+                    <li>根据抽中的指令完成相应动作</li>
+                    <li>拒绝执行或完成失败者需罚酒</li>
+                    <li>轮流转动，保持聚会气氛</li>
+                </ul>
+            </div>
+
+            <div class="rule-section">
+                <h3>🎯 难度说明</h3>
+                <ul>
+                    <li><strong style="color: #4ADE80;">轻度</strong>：轻松互动，适合开场</li>
+                    <li><strong style="color: #FFD700;">中度</strong>：趣味挑战，气氛升温</li>
+                    <li><strong style="color: #FF4444;">重度</strong>：高能挑战，酒神对决</li>
+                </ul>
+            </div>
+
+            <div class="rule-section">
+                <h3>⚠️ 温馨提示</h3>
+                <p>饮酒需适量，游戏归游戏，健康最重要。未成年人禁止饮酒！</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- 音效开关 -->
+    <button class="sound-toggle" id="soundToggle" onclick="toggleSound()" title="开关音效">
+        🔊
+    </button>
+
+    <script>
+        // 游戏数据
+        const challenges = {
+            light: [
+                { text: "和右边的人碰杯", category: "light" },
+                { text: "讲一个冷笑话", category: "light" },
+                { text: "模仿一种动物叫声", category: "light" },
+                { text: "说出三个带酒字的成语", category: "light" },
+                { text: "和对面的人对视5秒", category: "light" },
+                { text: "唱一句带酒的歌词", category: "light" },
+                { text: "用方言说一段祝福语", category: "light" },
+                { text: "分享今天最开心的事", category: "light" },
+                { text: "给左边的人倒酒", category: "light" },
+                { text: "猜拳赢的人可以指定你喝半杯", category: "light" },
+                { text: "说出在场每个人的优点", category: "light" },
+                { text: "表演一个招牌动作", category: "light" },
+                { text: "用三个词形容现在的气氛", category: "light" },
+                { text: "和左边的人交换酒杯喝一口", category: "light" },
+                { text: "做一个鬼脸逗大家笑", category: "light" }
+            ],
+            medium: [
+                { text: "罚酒1杯", category: "medium" },
+                { text: "和左边的人喝交杯酒", category: "medium" },
+                { text: "讲一个喝酒糗事", category: "medium" },
+                { text: "现场找一个人合唱一首歌", category: "medium" },
+                { text: "模仿在场某人的经典动作", category: "medium" },
+                { text: "真心话：最近一次哭是因为什么", category: "medium" },
+                { text: "大冒险：给前任发一条消息", category: "medium" },
+                { text: "用屁股写自己的名字", category: "medium" },
+                { text: "和对面的人石头剪刀布，输的喝", category: "medium" },
+                { text: "现场表白（开玩笑版）", category: "medium" },
+                { text: "喝一半，另一半给右边的人", category: "medium" },
+                { text: "模仿一种酒醉状态", category: "medium" },
+                { text: "说出在场某人的秘密", category: "medium" },
+                { text: "跳一段魔性舞蹈", category: "medium" },
+                { text: "打电话借钱给第3个联系人", category: "medium" }
+            ],
+            heavy: [
+                { text: "罚酒2杯", category: "heavy" },
+                { text: "一口气喝完杯中酒", category: "heavy" },
+                { text: "和全场每个人碰杯", category: "heavy" },
+                { text: "现场选一个人喝交杯酒", category: "heavy" },
+                { text: "做10个俯卧撑后喝一杯", category: "heavy" },
+                { text: "讲一个不能说的秘密", category: "heavy" },
+                { text: "模仿喝醉的样子走直线", category: "heavy" },
+                { text: "选一个人，你们俩一起喝", category: "heavy" },
+                { text: "打电话给喜欢的人说想TA", category: "heavy" },
+                { text: "接受在场任何人的一个要求", category: "heavy" },
+                { text: "连喝三杯（深水炸弹）", category: "heavy" },
+                { text: "脱一件衣服或喝两杯", category: "heavy" },
+                { text: "现场选一个人舌吻酒杯", category: "heavy" },
+                { text: "说出银行卡密码（开玩笑）", category: "heavy" },
+                { text: "扮演服务员给全场倒酒", category: "heavy" }
+            ]
+        };
+
+        // 状态管理
+        let currentDifficulty = 'light';
+        let customChallenges = [];
+        let isSpinning = false;
+        let soundEnabled = true;
+
+        // 音效（使用 Web Audio API 创建简单音效）
+        const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+
+        function playSound(type) {
+            if (!soundEnabled) return;
+            
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            if (type === 'spin') {
+                oscillator.frequency.setValueAtTime(400, audioContext.currentTime);
+                oscillator.frequency.exponentialRampToValueAtTime(600, audioContext.currentTime + 0.1);
+                gainNode.gain.setValueAtTime(0.1, audioContext.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.1);
+                oscillator.start(audioContext.currentTime);
+                oscillator.stop(audioContext.currentTime + 0.1);
+            } else if (type === 'win') {
+                // 胜利音效 - 欢快的音阶
+                const notes = [523.25, 659.25, 783.99, 1046.50]; // C大调和弦
+                notes.forEach((freq, i) => {
+                    const osc = audioContext.createOscillator();
+                    const gain = audioContext.createGain();
+                    osc.connect(gain);
+                    gain.connect(audioContext.destination);
+                    osc.frequency.value = freq;
+                    gain.gain.setValueAtTime(0, audioContext.currentTime + i * 0.05);
+                    gain.gain.linearRampToValueAtTime(0.15, audioContext.currentTime + i * 0.05 + 0.02);
+                    gain.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + i * 0.05 + 0.3);
+                    osc.start(audioContext.currentTime + i * 0.05);
+                    osc.stop(audioContext.currentTime + i * 0.05 + 0.3);
+                });
+            }
+        }
+
+        // 设置难度
+        function setDifficulty(level) {
+            currentDifficulty = level;
+            document.querySelectorAll('.difficulty-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            document.querySelector(`[data-level="${level}"]`).classList.add('active');
+        }
+
+        // 抽奖逻辑
+        function spin() {
+            if (isSpinning) return;
+            
+            // 恢复音频上下文（浏览器自动播放策略）
+            if (audioContext.state === 'suspended') {
+                audioContext.resume();
+            }
+            
+            isSpinning = true;
+            const btn = document.getElementById('spinBtn');
+            const resultContainer = document.getElementById('resultContainer');
+            const resultText = document.getElementById('resultText');
+            const resultCategory = document.getElementById('resultCategory');
+            
+            btn.classList.add('spinning');
+            resultContainer.classList.remove('show');
+            
+            // 获取当前难度的挑战列表 + 自定义指令
+            let currentChallenges = [...challenges[currentDifficulty]];
+            if (customChallenges.length > 0) {
+                currentChallenges = currentChallenges.concat(customChallenges.map(c => ({
+                    text: c,
+                    category: currentDifficulty
+                })));
+            }
+            
+            // 滚动动画
+            let rollCount = 0;
+            const maxRolls = 15;
+            const rollInterval = setInterval(() => {
+                const randomChallenge = currentChallenges[Math.floor(Math.random() * currentChallenges.length)];
+                resultText.textContent = randomChallenge.text;
+                resultCategory.textContent = getCategoryText(randomChallenge.category);
+                resultCategory.className = 'result-category ' + randomChallenge.category;
+                
+                playSound('spin');
+                rollCount++;
+                
+                if (rollCount >= maxRolls) {
+                    clearInterval(rollInterval);
+                    finalizeResult(currentChallenges);
+                }
+            }, 100);
+        }
+
+        function finalizeResult(currentChallenges) {
+            const btn = document.getElementById('spinBtn');
+            const resultContainer = document.getElementById('resultContainer');
+            const resultText = document.getElementById('resultText');
+            const resultCategory = document.getElementById('resultCategory');
+            
+            // 最终结果
+            const finalChallenge = currentChallenges[Math.floor(Math.random() * currentChallenges.length)];
+            resultText.textContent = finalChallenge.text;
+            resultCategory.textContent = getCategoryText(finalChallenge.category);
+            resultCategory.className = 'result-category ' + finalChallenge.category;
+            
+            // 停止动画并显示结果
+            btn.classList.remove('spinning');
+            btn.classList.add('shake');
+            resultContainer.classList.add('show');
+            
+            // 播放胜利音效
+            playSound('win');
+            
+            // 震动效果（如果支持）
+            if (navigator.vibrate) {
+                navigator.vibrate([50, 100, 50]);
+            }
+            
+            // 触发烟花特效
+            createFireworks();
+            
+            setTimeout(() => {
+                btn.classList.remove('shake');
+                isSpinning = false;
+            }, 500);
+        }
+
+        // 烟花特效
+        function createFireworks() {
+            const colors = [
+                '#FFD700', '#FF2D95', '#00D4FF', '#FF4444', 
+                '#4ADE80', '#FF8C00', '#9B59B6', '#E91E63'
+            ];
+            const container = document.body;
+            
+            // 创建3-5个烟花
+            const fireworkCount = 3 + Math.floor(Math.random() * 3);
+            
+            for (let i = 0; i < fireworkCount; i++) {
+                setTimeout(() => {
+                    createSingleFirework(colors);
+                }, i * 200);
+            }
+        }
+
+        function createSingleFirework(colors) {
+            const container = document.body;
+            const firework = document.createElement('div');
+            firework.className = 'firework';
+            
+            // 随机位置（围绕中心区域）
+            const centerX = window.innerWidth / 2 + (Math.random() - 0.5) * 400;
+            const centerY = window.innerHeight / 2 + (Math.random() - 0.5) * 300;
+            
+            firework.style.left = centerX + 'px';
+            firework.style.top = centerY + 'px';
+            
+            // 中心闪光
+            const centerColor = colors[Math.floor(Math.random() * colors.length)];
+            const center = document.createElement('div');
+            center.className = 'firework-center';
+            center.style.backgroundColor = centerColor;
+            center.style.boxShadow = `0 0 20px ${centerColor}, 0 0 40px ${centerColor}`;
+            firework.appendChild(center);
+            
+            // 粒子
+            const particleCount = 30 + Math.floor(Math.random() * 20);
+            for (let i = 0; i < particleCount; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'firework-particle';
+                
+                const color = colors[Math.floor(Math.random() * colors.length)];
+                const angle = (i / particleCount) * Math.PI * 2;
+                const distance = 80 + Math.random() * 100;
+                const tx = Math.cos(angle) * distance;
+                const ty = Math.sin(angle) * distance;
+                
+                particle.style.backgroundColor = color;
+                particle.style.boxShadow = `0 0 10px ${color}`;
+                particle.style.setProperty('--tx', tx + 'px');
+                particle.style.setProperty('--ty', ty + 'px');
+                particle.style.animationDuration = (0.8 + Math.random() * 0.4) + 's';
+                
+                firework.appendChild(particle);
+            }
+            
+            container.appendChild(firework);
+            
+            // 清理
+            setTimeout(() => {
+                firework.remove();
+            }, 1500);
+        }
+
+        function getCategoryText(category) {
+            const map = {
+                'light': '🌱 轻度',
+                'medium': '🔥 中度',
+                'heavy': '💀 重度'
+            };
+            return map[category] || category;
+        }
+
+        // 自定义指令功能
+        function toggleCustom() {
+            const content = document.getElementById('customContent');
+            const toggle = document.getElementById('toggleCustom');
+            content.classList.toggle('show');
+            toggle.classList.toggle('expanded');
+        }
+
+        function addCustom() {
+            const input = document.getElementById('customInput');
+            const text = input.value.trim();
+            
+            if (text) {
+                customChallenges.push(text);
+                input.value = '';
+                renderCustomList();
+            }
+        }
+
+        function deleteCustom(index) {
+            customChallenges.splice(index, 1);
+            renderCustomList();
+        }
+
+        function renderCustomList() {
+            const list = document.getElementById('customList');
+            
+            if (customChallenges.length === 0) {
+                list.innerHTML = '<div class="empty-tip">暂无自定义指令，添加一些有趣的挑战吧！</div>';
+                return;
+            }
+            
+            list.innerHTML = customChallenges.map((item, index) => `
+                <div class="custom-item">
+                    <span class="custom-item-text">${escapeHtml(item)}</span>
+                    <button class="delete-btn" onclick="deleteCustom(${index})">×</button>
+                </div>
+            `).join('');
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // 回车添加
+        document.getElementById('customInput')?.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                addCustom();
+            }
+        });
+
+        // 规则弹窗
+        function showRules() {
+            document.getElementById('rulesModal').classList.add('show');
+        }
+
+        function closeRules(event) {
+            if (!event || event.target.id === 'rulesModal' || event.target.classList.contains('modal-close')) {
+                document.getElementById('rulesModal').classList.remove('show');
+            }
+        }
+
+        // 分享功能
+        function shareGame() {
+            const shareData = {
+                title: '酒桌随机挑战',
+                text: '聚会不冷场，喝酒不重样！快来一起玩吧！',
+                url: window.location.href
+            };
+            
+            if (navigator.share) {
+                navigator.share(shareData);
+            } else {
+                // 复制链接到剪贴板
+                navigator.clipboard.writeText(window.location.href).then(() => {
+                    alert('链接已复制到剪贴板，快去分享给朋友吧！');
+                }).catch(() => {
+                    alert('分享链接：' + window.location.href);
+                });
+            }
+        }
+
+        // 音效开关
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            const btn = document.getElementById('soundToggle');
+            btn.textContent = soundEnabled ? '🔊' : '🔇';
+            btn.classList.toggle('muted', !soundEnabled);
+        }
+
+        // 页面加载完成
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                document.getElementById('loader').classList.add('hidden');
+            }, 1500);
+        });
+
+        // 防止双击缩放
+        let lastTouchEnd = 0;
+        document.addEventListener('touchend', (event) => {
+            const now = Date.now();
+            if (now - lastTouchEnd <= 300) {
+                event.preventDefault();
+            }
+            lastTouchEnd = now;
+        }, false);
+    </script>
+</body>
+</html>
